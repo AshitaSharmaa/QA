@@ -1,0 +1,7 @@
+The most likely automation task is regression testing of login (Valid and Invalid), transfers validation. 
+
+Implement below three test cases on saucedemo website using Selenium:
+
+Test 1: Valid login → lands on correct page
+Test 2: Invalid login → error message appears 
+Test 3: Add item to cart → cart count increases from 0 to 1

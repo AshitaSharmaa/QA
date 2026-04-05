@@ -1,0 +1,48 @@
+import pytest
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
+class TestLogin:
+
+    def setup_method(self):
+        self.driver = webdriver.Chrome()
+        self.driver.get("https://www.saucedemo.com")
+        self.wait = WebDriverWait(self.driver, 10)
+
+    def test_valid_login_lands_on_products_page(self):
+        # Arrange
+        self.driver.find_element(By.ID, "user-name").send_keys("standard_user")
+        self.driver.find_element(By.ID, "password").send_keys("secret_sauce")
+
+        # Act
+        self.driver.find_element(By.ID, "login-button").click()
+
+        # Assert — THIS is what makes it a test
+        self.wait.until(EC.presence_of_element_located((By.CLASS_NAME, "title")))
+        title = self.driver.find_element(By.CLASS_NAME, "title").text
+        assert title == "Products", print(f"Expected 'Products' but got '{title}'")
+
+    def test_wrong_password_shows_error(self):
+        self.driver.find_element(By.ID, "user-name").send_keys("standard_user")
+        self.driver.find_element(By.ID, "password").send_keys("wrong_password")
+        self.driver.find_element(By.ID, "login-button").click()
+
+        error = self.driver.find_element(By.CSS_SELECTOR, "[data-test='error']").text
+        assert "Username and password do not match" in error
+
+    def test_add_to_cart_button(self):
+        self.driver.find_element(By.ID, "user-name").send_keys("standard_user")
+        self.driver.find_element(By.ID, "password").send_keys("secret_sauce")
+        self.driver.find_element(By.ID, "login-button").click()
+        self.wait.until(EC.presence_of_element_located((By.CLASS_NAME, "title")))
+
+        cart_button = self.driver.find_element(By.ID, "add-to-cart-sauce-labs-backpack")
+        cart_button.click()
+
+        count_in_cart = self.driver.find_element(By.CLASS_NAME, "shopping_cart_badge").text
+        assert count_in_cart == '1', print(f"Expected 1 cart, and got '{count_in_cart}'")
+
+    def teardown_method(self):
+        self.driver.quit()
